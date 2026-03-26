@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>🌸 A Happy Day at School</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;600;700&family=Bubblegum+Sans&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(145deg, #fde8f4 0%, #ede0f8 45%, #d6e8ff 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 150px;
+    }
+
+    /* ── Floating decorations ── */
+    .deco {
+      position: fixed;
+      pointer-events: none;
+      animation: floatUp linear infinite;
+      z-index: 0;
+      user-select: none;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(105vh) rotate(0deg);   opacity: 0; }
+      8%   { opacity: 0.7; }
+      92%  { opacity: 0.7; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      padding: 40px 24px 20px;
+      position: relative;
+      z-index: 1;
+    }
+    .header h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      color: #7b3fa0;
+      text-shadow: 0 2px 12px rgba(190, 130, 230, 0.28);
+      line-height: 1.25;
+    }
+    .header p {
+      margin-top: 8px;
+      font-size: clamp(0.85rem, 2.5vw, 1rem);
+      color: #a87cc8;
+      font-weight: 600;
+    }
+
+    /* ── Script container ── */
+    .script-container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 20px 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Section card ── */
+    .section-card {
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 26px;
+      border: 1.5px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 8px 32px rgba(180, 130, 220, 0.13);
+      margin-bottom: 22px;
+      padding: 22px 26px 16px;
+    }
+
+    .section-title {
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: clamp(1.1rem, 3vw, 1.4rem);
+      color: #c060a8;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── Line ── */
+    .line {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 16px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .line:hover  { background: rgba(255, 200, 230, 0.28); }
+    .line:active { transform: scale(0.97); }
+
+    .line-indicator {
+      font-size: 1rem;
+      flex-shrink: 0;
+      margin-top: 3px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .line-text {
+      font-size: clamp(1.05rem, 2.8vw, 1.22rem);
+      color: #4a3060;
+      line-height: 1.7;
+      font-weight: 500;
+      flex: 1;
+    }
+
+    /* ── Active line ── */
+    .line.active {
+      background: linear-gradient(90deg, rgba(255, 195, 220, 0.55), rgba(255, 225, 195, 0.45));
+      box-shadow: 0 3px 16px rgba(255, 140, 180, 0.22);
+      animation: pulseGlow 2.2s ease-in-out infinite;
+    }
+    .line.active .line-indicator { opacity: 1; }
+    .line.active .line-text      { color: #942060; font-weight: 700; }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 3px 14px rgba(255, 140, 180, 0.22); }
+      50%       { box-shadow: 0 4px 24px rgba(255, 100, 160, 0.42); }
+    }
+
+    /* ── Word highlight (KTV) ── */
+    .word { display: inline; border-radius: 4px; padding: 0 1px; transition: color 0.1s, background 0.1s; }
+    .word.spoken       { color: #d04888; }
+    .word.current-word {
+      color: #b01050;
+      background: rgba(255, 165, 205, 0.55);
+      font-weight: 800;
+      border-radius: 5px;
+      padding: 0 3px;
+    }
+
+    /* ── Controls bar ── */
+    .controls {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      padding: 16px 24px max(28px, env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 -4px 24px rgba(180, 130, 220, 0.13);
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: transform 0.15s, box-shadow 0.15s;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .btn:active { transform: scale(0.90); }
+
+    .btn-side {
+      width: 58px; height: 58px;
+      background: rgba(225, 205, 245, 0.75);
+      box-shadow: 0 4px 14px rgba(180, 130, 220, 0.2);
+      font-size: 1.4rem;
+    }
+    .btn-side:hover { background: rgba(220, 195, 245, 0.95); }
+
+    .btn-play {
+      width: 80px; height: 80px;
+      background: linear-gradient(140deg, #f472b6, #c084fc);
+      box-shadow: 0 6px 26px rgba(200, 100, 210, 0.42);
+      font-size: 2rem;
+    }
+    .btn-play:hover     { box-shadow: 0 8px 32px rgba(200, 100, 210, 0.58); }
+    .btn-play.playing   { background: linear-gradient(140deg, #fb923c, #f472b6); }
+
+    .progress-text {
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.88rem;
+      color: #a07cc8;
+      font-weight: 700;
+      min-width: 52px;
+      text-align: center;
+    }
+
+    /* ── Hint badge ── */
+    .hint {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: #b890d0;
+      background: rgba(255,255,255,0.55);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>🌸 A Happy Day at School 🌸</h1>
+    <p>點擊任一句開始練習，或按 ▶ 全程朗讀</p>
+    <span class="hint">✨ 朗讀時文字會像 KTV 一樣發光喔！</span>
+  </div>
+
+  <div class="script-container" id="scriptContainer"></div>
+
+  <div class="controls">
+    <button class="btn btn-side" id="btnPrev"  aria-label="上一句">⏮</button>
+    <button class="btn btn-play" id="btnPlay"  aria-label="播放">▶️</button>
+    <button class="btn btn-side" id="btnNext"  aria-label="下一句">⏭</button>
+    <span class="progress-text" id="progressText">— / —</span>
+  </div>
+
+  <script>
+    // ── Script data ──────────────────────────────────────────────────────────
+    // Each line has:
+    //   display: text shown on screen
+    //   tts    : text sent to speech engine (blanks replaced with "blank")
+    const SCRIPT = [
+      {
+        section: 'Introduction', icon: '🌸',
+        lines: [
+          { display: 'Dear principal, teachers and parents.',
+            tts:     'Dear principal, teachers and parents.' },
+          { display: 'My name is ______.',
+            tts:     'My name is blank.' },
+          { display: 'I am ______ years old. I am in ______ class.',
+            tts:     'I am blank years old. I am in blank class.' },
+          { display: 'I study at Tung Hsin Yuan Kindergarten.',
+            tts:     'I study at Tung Hsin Yuan Kindergarten.' },
+          { display: 'Today my topic is "A Happy Day at School."',
+            tts:     'Today my topic is, A Happy Day at School.' },
+        ]
+      },
+      {
+        section: 'Part 1', icon: '🌈',
+        lines: [
+          { display: 'Every morning, I get ready and go to school.',
+            tts:     'Every morning, I get ready and go to school.' },
+          { display: 'I am always happy to see my friends and teachers.',
+            tts:     'I am always happy to see my friends and teachers.' },
+          { display: 'At school, we learn and have fun together.',
+            tts:     'At school, we learn and have fun together.' },
+          { display: 'Sometimes we draw pictures, and sometimes we sing songs.',
+            tts:     'Sometimes we draw pictures, and sometimes we sing songs.' },
+        ]
+      },
+      {
+        section: 'Part 2', icon: '🎠',
+        lines: [
+          { display: 'We run around on the playground and play games together.',
+            tts:     'We run around on the playground and play games together.' },
+          { display: 'We share our toys and help each other.',
+            tts:     'We share our toys and help each other.' },
+          { display: 'I like to go to school because I can learn and play with my friends.',
+            tts:     'I like to go to school because I can learn and play with my friends.' },
+          { display: 'School is the best place to be!',
+            tts:     'School is the best place to be!' },
+        ]
+      },
+      {
+        section: 'Song', icon: '🎵',
+        lines: [
+          { display: 'I like to go to school. I like to go to school.',
+            tts:     'I like to go to school. I like to go to school.' },
+          { display: 'I share my toys with girls and boys.',
+            tts:     'I share my toys with girls and boys.' },
+          { display: 'I like to go to school.',
+            tts:     'I like to go to school.' },
+          { display: 'And when we share, we show we care.',
+            tts:     'And when we share, we show we care.' },
+          { display: 'We really like to go to school.',
+            tts:     'We really like to go to school.' },
+          { display: 'And when we play, we never fight.',
+            tts:     'And when we play, we never fight.' },
+          { display: 'Because we like to go to school.',
+            tts:     'Because we like to go to school.' },
+        ]
+      },
+      {
+        section: 'Closing', icon: '💛',
+        lines: [
+          { display: 'Thank you everyone.',
+            tts:     'Thank you everyone.' },
+        ]
+      },
+    ];
+
+    // ── Build DOM ────────────────────────────────────────────────────────────
+    const allLines = []; // { display, tts, el, wordEls, wordPositions }
+
+    function buildScript() {
+      const container = document.getElementById('scriptContainer');
+
+      SCRIPT.forEach(section => {
+        const card = document.createElement('div');
+        card.className = 'section-card';
+
+        const title = document.createElement('div');
+        title.className = 'section-title';
+        title.textContent = `${section.icon} ${section.section}`;
+        card.appendChild(title);
+
+        section.lines.forEach(lineData => {
+          const globalIdx = allLines.length;
+
+          const lineEl = document.createElement('div');
+          lineEl.className = 'line';
+          lineEl.dataset.idx = globalIdx;
+
+          // Indicator icon
+          const indicator = document.createElement('span');
+          indicator.className = 'line-indicator';
+          indicator.textContent = '💗';
+
+          // Text with word spans
+          const textEl = document.createElement('div');
+          textEl.className = 'line-text';
+
+          const wordEls = [];
+          const wordPositions = [];
+          let charPos = 0;
+
+          // Split display text into word / whitespace tokens
+          lineData.display.split(/(\s+)/).forEach(token => {
+            if (/^\s+$/.test(token)) {
+              textEl.appendChild(document.createTextNode(token));
+              charPos += token.length;
+            } else {
+              const span = document.createElement('span');
+              span.className = 'word';
+              span.textContent = token;
+              textEl.appendChild(span);
+              wordPositions.push(charPos);
+              wordEls.push(span);
+              charPos += token.length;
+            }
+          });
+
+          lineEl.appendChild(indicator);
+          lineEl.appendChild(textEl);
+          card.appendChild(lineEl);
+
+          lineEl.addEventListener('click', () => jumpTo(globalIdx));
+
+          allLines.push({
+            display: lineData.display,
+            tts: lineData.tts,
+            el: lineEl,
+            wordEls,
+            wordPositions,
+          });
+        });
+
+        container.appendChild(card);
+      });
+
+      updateProgress();
+    }
+
+    // ── Player state ─────────────────────────────────────────────────────────
+    let currentIdx = 0;
+    let isPlaying  = false;
+
+    function setActive(idx) {
+      allLines.forEach((l, i) => {
+        const active = (i === idx);
+        l.el.classList.toggle('active', active);
+        if (!active) l.wordEls.forEach(w => w.classList.remove('spoken', 'current-word'));
+      });
+      currentIdx = idx;
+      updateProgress();
+      allLines[idx].el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function updateProgress() {
+      document.getElementById('progressText').textContent =
+        `${currentIdx + 1} / ${allLines.length}`;
+    }
+
+    function highlightWord(lineIdx, charIdx) {
+      const { wordEls, wordPositions } = allLines[lineIdx];
+      let wi = wordPositions.length - 1;
+      for (let i = 0; i < wordPositions.length; i++) {
+        if (wordPositions[i] > charIdx) { wi = i - 1; break; }
+      }
+      wordEls.forEach((w, i) => {
+        w.classList.remove('spoken', 'current-word');
+        if      (i < wi)  w.classList.add('spoken');
+        else if (i === wi) w.classList.add('current-word');
+      });
+    }
+
+    function speakLine(idx) {
+      if (!window.speechSynthesis) return;
+
+      // Small delay after cancel() — needed on iOS Safari
+      setTimeout(() => {
+        if (idx >= allLines.length) {
+          isPlaying = false;
+          updatePlayBtn();
+          return;
+        }
+
+        setActive(idx);
+
+        const utter = new SpeechSynthesisUtterance(allLines[idx].tts);
+        utter.lang  = 'en-US';
+        utter.rate  = 0.82;
+        utter.pitch = 1.05;
+
+        utter.onboundary = (e) => {
+          if (e.name === 'word') highlightWord(idx, e.charIndex);
+        };
+
+        utter.onend = () => {
+          // Mark all words done
+          allLines[idx].wordEls.forEach(w => {
+            w.classList.remove('current-word');
+            w.classList.add('spoken');
+          });
+          if (isPlaying) speakLine(idx + 1);
+        };
+
+        utter.onerror = () => {
+          if (isPlaying) speakLine(idx + 1);
+        };
+
+        window.speechSynthesis.speak(utter);
+      }, 60);
+    }
+
+    function play() {
+      isPlaying = true;
+      updatePlayBtn();
+      window.speechSynthesis.cancel();
+      speakLine(currentIdx);
+    }
+
+    function pause() {
+      isPlaying = false;
+      window.speechSynthesis.cancel();
+      // Clear word highlights but keep line active
+      if (allLines[currentIdx]) {
+        allLines[currentIdx].wordEls.forEach(w => w.classList.remove('spoken', 'current-word'));
+      }
+      updatePlayBtn();
+    }
+
+    function jumpTo(idx) {
+      const wasPlaying = isPlaying;
+      window.speechSynthesis.cancel();
+      isPlaying = false;
+      setActive(idx);
+      if (wasPlaying) {
+        isPlaying = true;
+        updatePlayBtn();
+        speakLine(idx);
+      }
+    }
+
+    function updatePlayBtn() {
+      const btn = document.getElementById('btnPlay');
+      btn.textContent = isPlaying ? '⏸' : '▶️';
+      btn.classList.toggle('playing', isPlaying);
+    }
+
+    // ── Button handlers ──────────────────────────────────────────────────────
+    document.getElementById('btnPlay').addEventListener('click', () => {
+      if (isPlaying) pause();
+      else play();
+    });
+
+    document.getElementById('btnPrev').addEventListener('click', () => {
+      jumpTo(Math.max(0, currentIdx - 1));
+    });
+
+    document.getElementById('btnNext').addEventListener('click', () => {
+      jumpTo(Math.min(allLines.length - 1, currentIdx + 1));
+    });
+
+    // ── Floating decorations ─────────────────────────────────────────────────
+    function createDecorations() {
+      const emojis = ['✨','⭐','🌟','💫','🌸','💗','🎀','🌷','🦋','🌙'];
+      for (let i = 0; i < 20; i++) {
+        const el = document.createElement('div');
+        el.className = 'deco';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left             = Math.random() * 100 + 'vw';
+        el.style.fontSize         = (0.7 + Math.random() * 0.9) + 'rem';
+        el.style.animationDuration = (9 + Math.random() * 14) + 's';
+        el.style.animationDelay   = (-Math.random() * 22) + 's';
+        el.style.opacity          = (0.3 + Math.random() * 0.4).toString();
+        document.body.appendChild(el);
+      }
+    }
+
+    // ── Init ─────────────────────────────────────────────────────────────────
+    buildScript();
+    setActive(0);
+    createDecorations();
+  </script>
+</body>
+</html>
