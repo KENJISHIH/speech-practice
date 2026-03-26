@@ -241,10 +241,10 @@
         lines: [
           { display: 'Dear principal, teachers and parents.',
             tts:     'Dear principal, teachers and parents.' },
-          { display: 'My name is ______.',
-            tts:     'My name is blank.' },
-          { display: 'I am ______ years old. I am in ______ class.',
-            tts:     'I am blank years old. I am in blank class.' },
+          { display: 'My name is Irene.',
+            tts:     'My name is Irene.' },
+          { display: 'I am 4 years old. I am in Venus class.',
+            tts:     'I am 4 years old. I am in Venus class.' },
           { display: 'I study at Tung Hsin Yuan Kindergarten.',
             tts:     'I study at Tung Hsin Yuan Kindergarten.' },
           { display: 'Today my topic is "A Happy Day at School."',
@@ -425,8 +425,8 @@
 
         const utter = new SpeechSynthesisUtterance(allLines[idx].tts);
         utter.lang  = 'en-US';
-        utter.rate  = 0.82;
-        utter.pitch = 1.05;
+        utter.rate  = 0.72;
+        utter.pitch = 1.0;
 
         utter.onboundary = (e) => {
           if (e.name === 'word') highlightWord(idx, e.charIndex);
