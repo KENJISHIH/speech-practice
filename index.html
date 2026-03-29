@@ -152,7 +152,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 22px;
+      gap: 16px;
       padding: 16px 24px max(28px, env(safe-area-inset-bottom));
       background: rgba(255, 255, 255, 0.78);
       backdrop-filter: blur(18px);
@@ -191,6 +191,15 @@
     .btn-play:hover     { box-shadow: 0 8px 32px rgba(200, 100, 210, 0.58); }
     .btn-play.playing   { background: linear-gradient(140deg, #fb923c, #f472b6); }
 
+    .btn-calib {
+      width: 46px; height: 46px;
+      background: rgba(220, 245, 225, 0.8);
+      box-shadow: 0 3px 10px rgba(100, 200, 130, 0.2);
+      font-size: 1.1rem;
+      border-radius: 50%;
+    }
+    .btn-calib:hover { background: rgba(190, 240, 200, 0.95); }
+
     .progress-text {
       font-family: 'Nunito', sans-serif;
       font-size: 0.88rem;
@@ -211,14 +220,153 @@
       padding: 4px 14px;
       font-weight: 600;
     }
+
+    /* ── Calibration overlay ── */
+    .calib-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(60, 20, 80, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      gap: 20px;
+    }
+    .calib-overlay.visible { display: flex; }
+
+    .calib-card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 30px;
+      padding: 36px 32px;
+      max-width: 680px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 16px 48px rgba(100, 0, 150, 0.22);
+    }
+
+    .calib-title {
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.5rem;
+      color: #7b3fa0;
+    }
+
+    .calib-progress {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      color: #a87cc8;
+      font-weight: 600;
+      background: rgba(240, 220, 255, 0.5);
+      border-radius: 20px;
+      padding: 4px 18px;
+    }
+
+    .calib-instruction {
+      font-size: 0.95rem;
+      color: #888;
+      text-align: center;
+    }
+
+    .calib-line-text {
+      font-family: 'Nunito', sans-serif;
+      font-size: clamp(1.1rem, 3vw, 1.4rem);
+      color: #4a3060;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.7;
+      background: linear-gradient(90deg, rgba(255,220,240,0.5), rgba(240,220,255,0.5));
+      border-radius: 16px;
+      padding: 16px 20px;
+      width: 100%;
+    }
+
+    .calib-time {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.1rem;
+      color: #c060a8;
+    }
+
+    .calib-mark-btn {
+      width: 160px; height: 160px;
+      border-radius: 50%;
+      background: linear-gradient(140deg, #f472b6, #c084fc);
+      border: none;
+      cursor: pointer;
+      font-size: 2.6rem;
+      box-shadow: 0 8px 32px rgba(200, 100, 210, 0.45);
+      transition: transform 0.12s, box-shadow 0.12s;
+      -webkit-tap-highlight-color: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: white;
+    }
+    .calib-mark-btn:active { transform: scale(0.92); box-shadow: 0 4px 16px rgba(200,100,210,0.35); }
+    .calib-mark-label {
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1rem;
+    }
+
+    .calib-bottom-btns {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .calib-btn-small {
+      padding: 10px 24px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      transition: transform 0.12s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .calib-btn-small:active { transform: scale(0.95); }
+    .btn-calib-play    { background: rgba(220,245,225,0.9); color: #2a7a3a; }
+    .btn-calib-cancel  { background: rgba(255,225,225,0.9); color: #a03030; }
+    .btn-calib-start   {
+      background: linear-gradient(140deg, #f472b6, #c084fc);
+      color: white;
+      padding: 14px 36px;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 16px rgba(200,100,210,0.3);
+    }
+
+    /* ── Success toast ── */
+    .success-toast {
+      position: fixed;
+      top: 40px; left: 50%; transform: translateX(-50%);
+      z-index: 300;
+      background: linear-gradient(135deg, #a8edca, #c8f0a8);
+      color: #1a5a2a;
+      font-family: 'Bubblegum Sans', cursive;
+      font-size: 1.2rem;
+      padding: 14px 32px;
+      border-radius: 50px;
+      box-shadow: 0 6px 24px rgba(50,150,80,0.25);
+      display: none;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
 
+  <audio id="audio" src="audio.m4a" preload="auto"></audio>
+
   <div class="header">
     <h1>🌸 A Happy Day at School 🌸</h1>
-    <p>點擊任一句開始練習，或按 ▶ 全程朗讀</p>
-    <span class="hint">✨ 朗讀時文字會像 KTV 一樣發光喔！</span>
+    <p>點擊任一句開始練習，或按 ▶ 全程播放</p>
+    <span class="hint">✨ 播放時文字會像 KTV 一樣發光喔！</span>
   </div>
 
   <div class="script-container" id="scriptContainer"></div>
@@ -228,85 +376,128 @@
     <button class="btn btn-play" id="btnPlay"  aria-label="播放">▶️</button>
     <button class="btn btn-side" id="btnNext"  aria-label="下一句">⏭</button>
     <span class="progress-text" id="progressText">— / —</span>
+    <button class="btn btn-calib" id="btnCalib" title="校正時間點">⚙️</button>
   </div>
+
+  <!-- Calibration overlay -->
+  <div class="calib-overlay" id="calibOverlay">
+    <div class="calib-card">
+      <div class="calib-title">⚙️ 校正時間點</div>
+      <div id="calibStartScreen">
+        <p style="text-align:center;color:#666;font-size:1rem;line-height:1.7;margin-bottom:20px;">
+          播放音檔時，<strong>聽到每一句開始</strong>時<br>立刻按下大按鈕，完成後自動儲存。
+        </p>
+        <div style="display:flex;justify-content:center;">
+          <button class="calib-btn-small btn-calib-start" id="btnCalibStart">▶ 開始校正</button>
+        </div>
+      </div>
+      <div id="calibRunScreen" style="display:none;width:100%;display:none;flex-direction:column;align-items:center;gap:16px;">
+        <div class="calib-progress" id="calibProgress">句子 1 / 21</div>
+        <div class="calib-instruction">聽到這句開始時，按下方按鈕 👇</div>
+        <div class="calib-line-text" id="calibText"></div>
+        <div class="calib-time" id="calibTime">⏱ 0.0 秒</div>
+        <button class="calib-mark-btn" id="btnCalibMark">
+          <span>💗</span>
+          <span class="calib-mark-label">標記！</span>
+        </button>
+        <div class="calib-bottom-btns">
+          <button class="calib-btn-small btn-calib-play" id="btnCalibToggle">⏸ 暫停</button>
+          <button class="calib-btn-small btn-calib-cancel" id="btnCalibCancel">❌ 取消</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="success-toast" id="successToast">✅ 校正完成！時間點已儲存 🎉</div>
 
   <script>
     // ── Script data ──────────────────────────────────────────────────────────
-    // Each line has:
-    //   display: text shown on screen
-    //   tts    : text sent to speech engine (blanks replaced with "blank")
     const SCRIPT = [
       {
         section: 'Introduction', icon: '🌸',
         lines: [
-          { display: 'Dear principal, teachers and parents.',
-            tts:     'Dear principal, teachers and parents.' },
-          { display: 'My name is Irene.',
-            tts:     'My name is Irene.' },
-          { display: 'I am 4 years old. I am in Venus class.',
-            tts:     'I am 4 years old. I am in Venus class.' },
-          { display: 'I study at Tung Hsin Yuan Kindergarten.',
-            tts:     'I study at Tung Hsin Yuan Kindergarten.' },
-          { display: 'Today my topic is "A Happy Day at School."',
-            tts:     'Today my topic is, A Happy Day at School.' },
+          { display: 'Dear principal, teachers and parents.' },
+          { display: 'My name is Irene.' },
+          { display: 'I am 4 years old. I am in Venus class.' },
+          { display: 'I study at Tung Hsin Yuan Kindergarten.' },
+          { display: 'Today my topic is "A Happy Day at School."' },
         ]
       },
       {
         section: 'Part 1', icon: '🌈',
         lines: [
-          { display: 'Every morning, I get ready and go to school.',
-            tts:     'Every morning, I get ready and go to school.' },
-          { display: 'I am always happy to see my friends and teachers.',
-            tts:     'I am always happy to see my friends and teachers.' },
-          { display: 'At school, we learn and have fun together.',
-            tts:     'At school, we learn and have fun together.' },
-          { display: 'Sometimes we draw pictures, and sometimes we sing songs.',
-            tts:     'Sometimes we draw pictures, and sometimes we sing songs.' },
+          { display: 'Every morning, I get ready and go to school.' },
+          { display: 'I am always happy to see my friends and teachers.' },
+          { display: 'At school, we learn and have fun together.' },
+          { display: 'Sometimes we draw pictures, and sometimes we sing songs.' },
         ]
       },
       {
         section: 'Part 2', icon: '🎠',
         lines: [
-          { display: 'We run around on the playground and play games together.',
-            tts:     'We run around on the playground and play games together.' },
-          { display: 'We share our toys and help each other.',
-            tts:     'We share our toys and help each other.' },
-          { display: 'I like to go to school because I can learn and play with my friends.',
-            tts:     'I like to go to school because I can learn and play with my friends.' },
-          { display: 'School is the best place to be!',
-            tts:     'School is the best place to be!' },
+          { display: 'We run around on the playground and play games together.' },
+          { display: 'We share our toys and help each other.' },
+          { display: 'I like to go to school because I can learn and play with my friends.' },
+          { display: 'School is the best place to be!' },
         ]
       },
       {
         section: 'Song', icon: '🎵',
         lines: [
-          { display: 'I like to go to school. I like to go to school.',
-            tts:     'I like to go to school. I like to go to school.' },
-          { display: 'I share my toys with girls and boys.',
-            tts:     'I share my toys with girls and boys.' },
-          { display: 'I like to go to school.',
-            tts:     'I like to go to school.' },
-          { display: 'And when we share, we show we care.',
-            tts:     'And when we share, we show we care.' },
-          { display: 'We really like to go to school.',
-            tts:     'We really like to go to school.' },
-          { display: 'And when we play, we never fight.',
-            tts:     'And when we play, we never fight.' },
-          { display: 'Because we like to go to school.',
-            tts:     'Because we like to go to school.' },
+          { display: 'I like to go to school. I like to go to school.' },
+          { display: 'I share my toys with girls and boys.' },
+          { display: 'I like to go to school.' },
+          { display: 'And when we share, we show we care.' },
+          { display: 'We really like to go to school.' },
+          { display: 'And when we play, we never fight.' },
+          { display: 'Because we like to go to school.' },
         ]
       },
       {
         section: 'Closing', icon: '💛',
         lines: [
-          { display: 'Thank you everyone.',
-            tts:     'Thank you everyone.' },
+          { display: 'Thank you everyone.' },
         ]
       },
     ];
 
+    // ── Estimated default timestamps (seconds) ───────────────────────────────
+    // One entry per line — calibrate with ⚙️ button for exact sync
+    const DEFAULT_TIMESTAMPS = [
+       2.0,   // Dear principal…
+       5.5,   // My name is Irene.
+       8.0,   // I am 4 years old…
+      11.5,   // I study at…
+      15.0,   // Today my topic…
+      24.0,   // Every morning…
+      30.0,   // I am always happy…
+      36.5,   // At school…
+      41.0,   // Sometimes we draw…
+      50.0,   // We run around…
+      56.5,   // We share our toys…
+      61.5,   // I like to go to school because…
+      69.0,   // School is the best…
+      78.0,   // I like to go to school. (song)
+      85.0,   // I share my toys…
+      90.0,   // I like to go to school. (repeat)
+      93.5,   // And when we share…
+      98.0,   // We really like…
+     102.0,   // And when we play…
+     107.0,   // Because we like…
+     130.0,   // Thank you everyone.
+    ];
+
+    // Load calibrated timestamps from localStorage if available
+    let timestamps = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem('speechTimestamps'));
+        if (Array.isArray(saved) && saved.length === DEFAULT_TIMESTAMPS.length) return saved;
+      } catch(e) {}
+      return [...DEFAULT_TIMESTAMPS];
+    })();
+
     // ── Build DOM ────────────────────────────────────────────────────────────
-    const allLines = []; // { display, tts, el, wordEls, wordPositions }
+    const allLines = [];
 
     function buildScript() {
       const container = document.getElementById('scriptContainer');
@@ -327,12 +518,10 @@
           lineEl.className = 'line';
           lineEl.dataset.idx = globalIdx;
 
-          // Indicator icon
           const indicator = document.createElement('span');
           indicator.className = 'line-indicator';
           indicator.textContent = '💗';
 
-          // Text with word spans
           const textEl = document.createElement('div');
           textEl.className = 'line-text';
 
@@ -340,7 +529,6 @@
           const wordPositions = [];
           let charPos = 0;
 
-          // Split display text into word / whitespace tokens
           lineData.display.split(/(\s+)/).forEach(token => {
             if (/^\s+$/.test(token)) {
               textEl.appendChild(document.createTextNode(token));
@@ -364,7 +552,6 @@
 
           allLines.push({
             display: lineData.display,
-            tts: lineData.tts,
             el: lineEl,
             wordEls,
             wordPositions,
@@ -376,6 +563,9 @@
 
       updateProgress();
     }
+
+    // ── Audio element ────────────────────────────────────────────────────────
+    const audio = document.getElementById('audio');
 
     // ── Player state ─────────────────────────────────────────────────────────
     let currentIdx = 0;
@@ -397,7 +587,7 @@
         `${currentIdx + 1} / ${allLines.length}`;
     }
 
-    function highlightWord(lineIdx, charIdx) {
+    function highlightWordByChar(lineIdx, charIdx) {
       const { wordEls, wordPositions } = allLines[lineIdx];
       let wi = wordPositions.length - 1;
       for (let i = 0; i < wordPositions.length; i++) {
@@ -410,71 +600,69 @@
       });
     }
 
-    function speakLine(idx) {
-      if (!window.speechSynthesis) return;
+    // ── Audio sync ───────────────────────────────────────────────────────────
+    audio.addEventListener('timeupdate', () => {
+      if (calibrating) {
+        document.getElementById('calibTime').textContent =
+          `⏱ ${audio.currentTime.toFixed(1)} 秒`;
+        return;
+      }
 
-      // Small delay after cancel() — needed on iOS Safari
-      setTimeout(() => {
-        if (idx >= allLines.length) {
-          isPlaying = false;
-          updatePlayBtn();
-          return;
-        }
+      const t = audio.currentTime;
 
-        setActive(idx);
+      // Find current line from timestamps
+      let newIdx = 0;
+      for (let i = 0; i < timestamps.length; i++) {
+        if (timestamps[i] <= t) newIdx = i;
+        else break;
+      }
 
-        const utter = new SpeechSynthesisUtterance(allLines[idx].tts);
-        utter.lang  = 'en-US';
-        utter.rate  = 0.72;
-        utter.pitch = 1.0;
+      if (newIdx !== currentIdx) setActive(newIdx);
 
-        utter.onboundary = (e) => {
-          if (e.name === 'word') highlightWord(idx, e.charIndex);
-        };
+      // Estimate word position within line
+      const lineStart = timestamps[newIdx];
+      const lineEnd   = timestamps[newIdx + 1] ?? audio.duration;
+      const lineDur   = lineEnd - lineStart;
+      if (lineDur > 0) {
+        const progress = Math.min((t - lineStart) / lineDur, 1);
+        const charIdx  = Math.floor(progress * allLines[newIdx].display.length);
+        highlightWordByChar(newIdx, charIdx);
+      }
+    });
 
-        utter.onend = () => {
-          // Mark all words done
-          allLines[idx].wordEls.forEach(w => {
-            w.classList.remove('current-word');
-            w.classList.add('spoken');
-          });
-          if (isPlaying) speakLine(idx + 1);
-        };
-
-        utter.onerror = () => {
-          if (isPlaying) speakLine(idx + 1);
-        };
-
-        window.speechSynthesis.speak(utter);
-      }, 60);
-    }
+    audio.addEventListener('ended', () => {
+      isPlaying = false;
+      updatePlayBtn();
+      // Mark all words on last line as spoken
+      allLines[allLines.length - 1].wordEls.forEach(w => {
+        w.classList.remove('current-word');
+        w.classList.add('spoken');
+      });
+    });
 
     function play() {
       isPlaying = true;
       updatePlayBtn();
-      window.speechSynthesis.cancel();
-      speakLine(currentIdx);
+      audio.play();
     }
 
     function pause() {
       isPlaying = false;
-      window.speechSynthesis.cancel();
-      // Clear word highlights but keep line active
+      updatePlayBtn();
+      audio.pause();
       if (allLines[currentIdx]) {
         allLines[currentIdx].wordEls.forEach(w => w.classList.remove('spoken', 'current-word'));
       }
-      updatePlayBtn();
     }
 
     function jumpTo(idx) {
       const wasPlaying = isPlaying;
-      window.speechSynthesis.cancel();
-      isPlaying = false;
       setActive(idx);
+      audio.currentTime = timestamps[idx];
       if (wasPlaying) {
         isPlaying = true;
         updatePlayBtn();
-        speakLine(idx);
+        audio.play();
       }
     }
 
@@ -498,6 +686,78 @@
       jumpTo(Math.min(allLines.length - 1, currentIdx + 1));
     });
 
+    document.getElementById('btnCalib').addEventListener('click', openCalibration);
+
+    // ── Calibration ──────────────────────────────────────────────────────────
+    let calibrating = false;
+    let calibIdx    = 0;
+    const newStamps = [];
+
+    function openCalibration() {
+      if (isPlaying) pause();
+      calibrating = false;
+      calibIdx    = 0;
+      newStamps.length = 0;
+      document.getElementById('calibStartScreen').style.display = 'block';
+      document.getElementById('calibRunScreen').style.display   = 'none';
+      document.getElementById('calibOverlay').classList.add('visible');
+    }
+
+    document.getElementById('btnCalibStart').addEventListener('click', () => {
+      calibrating = true;
+      audio.currentTime = 0;
+      audio.play();
+      document.getElementById('calibStartScreen').style.display = 'none';
+      const run = document.getElementById('calibRunScreen');
+      run.style.display = 'flex';
+      updateCalibUI();
+    });
+
+    function updateCalibUI() {
+      document.getElementById('calibProgress').textContent = `句子 ${calibIdx + 1} / ${allLines.length}`;
+      document.getElementById('calibText').textContent     = allLines[calibIdx].display;
+    }
+
+    document.getElementById('btnCalibMark').addEventListener('click', () => {
+      if (!calibrating) return;
+      newStamps.push(parseFloat(audio.currentTime.toFixed(3)));
+      calibIdx++;
+      if (calibIdx >= allLines.length) {
+        saveCalibration();
+      } else {
+        updateCalibUI();
+      }
+    });
+
+    document.getElementById('btnCalibToggle').addEventListener('click', () => {
+      if (audio.paused) {
+        audio.play();
+        document.getElementById('btnCalibToggle').textContent = '⏸ 暫停';
+      } else {
+        audio.pause();
+        document.getElementById('btnCalibToggle').textContent = '▶ 繼續';
+      }
+    });
+
+    document.getElementById('btnCalibCancel').addEventListener('click', cancelCalibration);
+
+    function saveCalibration() {
+      timestamps = [...newStamps];
+      localStorage.setItem('speechTimestamps', JSON.stringify(timestamps));
+      audio.pause();
+      calibrating = false;
+      document.getElementById('calibOverlay').classList.remove('visible');
+      const toast = document.getElementById('successToast');
+      toast.style.display = 'block';
+      setTimeout(() => toast.style.display = 'none', 3000);
+    }
+
+    function cancelCalibration() {
+      calibrating = false;
+      audio.pause();
+      document.getElementById('calibOverlay').classList.remove('visible');
+    }
+
     // ── Floating decorations ─────────────────────────────────────────────────
     function createDecorations() {
       const emojis = ['✨','⭐','🌟','💫','🌸','💗','🎀','🌷','🦋','🌙'];
@@ -505,11 +765,11 @@
         const el = document.createElement('div');
         el.className = 'deco';
         el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-        el.style.left             = Math.random() * 100 + 'vw';
-        el.style.fontSize         = (0.7 + Math.random() * 0.9) + 'rem';
+        el.style.left              = Math.random() * 100 + 'vw';
+        el.style.fontSize          = (0.7 + Math.random() * 0.9) + 'rem';
         el.style.animationDuration = (9 + Math.random() * 14) + 's';
-        el.style.animationDelay   = (-Math.random() * 22) + 's';
-        el.style.opacity          = (0.3 + Math.random() * 0.4).toString();
+        el.style.animationDelay    = (-Math.random() * 22) + 's';
+        el.style.opacity           = (0.3 + Math.random() * 0.4).toString();
         document.body.appendChild(el);
       }
     }
